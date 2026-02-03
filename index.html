@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waheed Earn Pro - 2026</title>
+    <style>
+        :root { --main: #1a73e8; --success: #34a853; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 15px; text-align: center; }
+        .container { max-width: 400px; margin: auto; background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: var(--main); color: white; padding: 25px; }
+        .content { padding: 20px; }
+        .balance-card { background: #e8f0fe; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 16px; }
+        .btn-reg { background: var(--success); color: white; }
+        .btn-task { background: var(--main); color: white; }
+        .btn-withdraw { background: #ea4335; color: white; }
+        input, select { width: 90%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; }
+        #ad-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100; color: white; padding-top: 50%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header"><h2>Waheed Earn Pro 💰</h2></div>
+    
+    <div class="content">
+        <div id="reg-section">
+            <h3>Naya Account Banayein</h3>
+            <input type="text" id="uName" placeholder="Apna Naam">
+            <select id="uType">
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="UPaisa">UPaisa</option>
+            </select>
+            <input type="number" id="uNumber" placeholder="Account Number">
+            <input type="text" id="uTitle" placeholder="Account Holder Name">
+            <button class="btn btn-reg" onclick="register()">Register Karein</button>
+        </div>
+
+        <div id="dashboard" style="display:none;">
+            <div class="balance-card">
+                <p>Kul Kamai (Balance)</p>
+                <h1 id="userBal">Rs. 0</h1>
+            </div>
+            <button class="btn btn-task" onclick="startAd()">📺 Ad Dekhein (Earn Rs. 10)</button>
+            <button class="btn btn-withdraw" onclick="withdraw()">💸 Withdrawal Request</button>
+            <p style="font-size: 11px; margin-top: 15px;">Referral: waheed-earn.com/?ref=user</p>
+        </div>
+    </div>
+</div>
+
+<div id="ad-overlay">
+    <h1 id="timer">10</h1>
+    <p>Ad chal raha hai... Paise milne wale hain!</p>
+</div>
+
+<script>
+    // Aapka Naya URL (Screenshots se liya gaya)
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwI1qZ-XXDGMHSDBHrMYS7ODLn1gjQuJnuCYSBplZ0m7JoyaDEuLAwZckvBTH/exec';
+
+    let user = JSON.parse(localStorage.getItem('waheed_user')) || null;
+    if(user) showDashboard();
+
+    function register() {
+        const name = document.getElementById('uName').value;
+        const type = document.getElementById('uType').value;
+        const num = document.getElementById('uNumber').value;
+        const title = document.getElementById('uTitle').value;
+
+        if(name && num && title) {
+            user = { name, type, num, title, balance: 0 };
+            localStorage.setItem('waheed_user', JSON.stringify(user));
+            sendToSheet("Registration", 0);
+            showDashboard();
+        } else { alert("Meherbani karke saari details bharein!"); }
+    }
+
+    function showDashboard() {
+        document.getElementById('reg-section').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        document.getElementById('userBal').innerText = "Rs. " + user.balance;
+    }
+
+    function startAd() {
+        document.getElementById('ad-overlay').style.display = 'block';
+        let time = 10;
+        let count = setInterval(() => {
+            time--;
+            document.getElementById('timer').innerText = time;
+            if(time <= 0) {
+                clearInterval(count);
+                user.balance += 10;
+                updateData("Ad View", 10);
+            }
+        }, 1000);
+    }
+
+    function updateData(type, amount) {
+        localStorage.setItem('waheed_user', JSON.stringify(user));
+        document.getElementById('userBal').innerText = "Rs. " + user.balance;
+        document.getElementById('ad-overlay').style.display = 'none';
+        sendToSheet(type, amount);
+        alert("Rs. 10 jama ho gaye!");
+    }
+
+    function sendToSheet(type, amount) {
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({
+                Name: user.name,
+                AccountType: user.type,
+                Number: user.num,
+                HolderName: user.title,
+                Balance: user.balance,
+                Type: type
+            })
+        });
+    }
+
+    function withdraw() {
+        if(user.balance < 500) alert("Minimum Rs. 500 chahiye!");
+        else {
+            sendToSheet("Withdrawal Request", user.balance);
+            alert("Request bhej di gayi!");
+            user.balance = 0;
+            localStorage.setItem('waheed_user', JSON.stringify(user));
+            document.getElementById('userBal').innerText = "Rs. 0";
+        }
+    }
+</script>
+
+</body>
+</html>
